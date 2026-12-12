@@ -1,6 +1,8 @@
 import sys
 import subprocess
 import pyperclip
+import os
+import shutil
 from pathlib import Path
 from urllib.request import urlretrieve
 import time
@@ -17,8 +19,34 @@ def ytdlp_download():
         time.sleep(3)
         exit(1)
 
-def main():
+def find_deno():
     deno = Path(sys.executable).with_name("deno.exe")
+    if deno.is_file():
+        return deno
+
+    deno_on_path = shutil.which("deno.exe")
+    if deno_on_path:
+        return Path(deno_on_path).absolute()
+
+    for variable, package_folder in (
+        ("LOCALAPPDATA", "Microsoft/WinGet/Packages"),
+        ("ProgramFiles", "WinGet/Packages"),
+    ):
+        install_root = os.environ.get(variable)
+        if not install_root:
+            continue
+
+        packages = Path(install_root) / package_folder
+        for deno in sorted(packages.glob("DenoLand.Deno_*/deno.exe")):
+            if deno.is_file():
+                return deno
+
+    return None
+
+
+def main():
+    deno = find_deno()
+    deno_args = ["--js-runtimes", f"deno:{deno}"] if deno else []
     ytdlp = Path(__file__).resolve().with_name("yt-dlp.exe")
     url = input("変換したい動画URLを入力してください: ")
     print("yt-dlpを確認しています...")
@@ -40,7 +68,7 @@ def main():
                 ytdlp,
                 "--ignore-config",
                 "--extractor-args","youtube:player_client=web_embedded",
-                "--js-runtimes",f"deno:{deno}",
+                *deno_args,
                 "-f","96/95/94/93/92/91/18",
                 "-g",
                 "--", url,
