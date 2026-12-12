@@ -9,3 +9,5 @@ winget install DenoLand.Deno
 実行するたびに最新のnightly版ytdlpを取得します
 取得したURLはavproプレイヤーでしか再生できません
 なおこのツールを使ったことにより発生した損失に関する責任は一切負いません
+
+codex使って開発しました。
